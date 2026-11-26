@@ -36,10 +36,13 @@ jobs:
 
       - name: Add swap for Android build
         run: |
-          sudo fallocate -l 8G /swapfile
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
+          if ! swapon --show --noheadings | grep -q .; then
+            sudo fallocate -l 8G /mnt/aera-swapfile
+            sudo chmod 600 /mnt/aera-swapfile
+            sudo mkswap /mnt/aera-swapfile
+            sudo swapon /mnt/aera-swapfile
+          fi
+          swapon --show
           free -h
 
       - name: Sync AERA 16.0 source
