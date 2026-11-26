@@ -34,6 +34,14 @@ jobs:
           chmod +x "$HOME/bin/repo"
           echo "$HOME/bin" >> "$GITHUB_PATH"
 
+      - name: Add swap for Android build
+        run: |
+          sudo fallocate -l 8G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
+
       - name: Sync AERA 16.0 source
         working-directory: ${{ runner.temp }}
         run: |
@@ -56,7 +64,9 @@ jobs:
         run: |
           source build/envsetup.sh
           lunch twrp_pja110-bp2a-eng
-          mka adbd recoveryimage -j4
+          # Keep peak RAM below the hosted runner limit. Soong analysis was
+          # repeatedly terminated by the runner with four parallel jobs.
+          mka adbd recoveryimage -j2
 
       - name: Validate image
         run: |
